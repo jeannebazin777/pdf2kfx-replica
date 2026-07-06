@@ -1,0 +1,42 @@
+[B]PDF → KFX Print Replica: sideload PDFs and WRITE on them with the Scribe stylus — no "Send to Kindle", no Kindle Create[/B]
+
+Short version: you can now take any PDF, convert it to a KFX Print Replica on your own machine, sideload it over USB, and write on it full-screen with the pen. Ink stays. No Amazon round-trip, no Kindle Create, batch-capable.
+
+We all know the Scribe only lets you write on documents that came through Send-to-Kindle (or on Print Replica books). Sideloaded PDFs are read-only. The trick everyone knew was "Print Replica gets the pen layer" — but the only way to make one was Kindle Create, one book at a time. This tool generates the Print Replica KPF directly from a PDF, then hands it to jhowell's KFX Output plugin for the final KFX. So the whole thing runs locally and in batch.
+
+[B]What you get[/B]
+[LIST]
+[*]A real Print Replica KFX (yj_textbook + yj_pdf_support), the original PDF embedded as a shared resource, one page per section.
+[*]cde_content_type = PDOC → the stylus writing layer turns on.
+[*]Correct full-page zoom, ink that persists, book title/cover from metadata.
+[*]Three front-ends: a calibre GUI plugin (batch on selected PDF books), a standalone Qt app with a progress bar, and a CLI.
+[/LIST]
+
+[B]Requirements[/B]
+[LIST]
+[*]calibre with [B]KFX Output[/B] (jhowell) installed — it performs the KPF→KFX step, so it must be present.
+[*]That's it. Everything runs on calibre's bundled Python (podofo, PIL, kfxlib).
+[/LIST]
+
+[B]Usage — calibre plugin (batch)[/B]
+Install the bundled plugin (Preferences → Plugins → Load plugin from file), restart, add its button to a toolbar. Select your PDF books, click [B]PDF → KFX Replica[/B]. A KFX format is added to each book.
+
+[B]Usage — standalone / CLI[/B]
+[CODE]calibre-debug pdf2kfx_gui.py                       # GUI with progress bar
+calibre-debug pdf2kfx.py -- input.pdf output.kfx  # command line[/CODE]
+
+[B]Important: sideload the .kfx yourself over USB (drop it in documents/).[/B] Do NOT use calibre's "Send to device" — it will send the PDF format instead of the KFX, and you're back to a read-only PDF.
+
+[B]Two gotchas I hit, in case anyone digs into it[/B]
+[LIST]
+[*]The KPF's kindle_title_metadata must NOT contain ASIN / asset_id / cde_content_type / content_id. If it does, KFX Output treats the KPF as already-final (is_kpf_prepub=False), skips position-map generation, and the Scribe falls back to showing a plain read-only PDF (PDF icon, no cover, no pen). Those fields — and PDOC — get added afterwards by the conversion (the -d flag).
+[*]The page geometry has to match real Kindle Create output (two inline section structs, container dimensions in centipoints, leaf at 100%). The image/comic fixed-layout geometry renders zoomed and the ink doesn't stick.
+[/LIST]
+
+[B]Download[/B]
+Attached: pdf2kfx-replica.zip (generator + calibre plugin + standalone GUI + CLI + README).
+
+[B]Credits[/B]
+KPF generation started from HankunYu's pure-Python KPF generator; the KPF→KFX step is jhowell's calibre KFX Output plugin. This project adds the PDF-resource Print Replica generation and the batch tooling. Tested on Kindle Scribe (firmware 5.16.x), calibre 9.2.1.
+
+Feedback / other firmware reports welcome.
